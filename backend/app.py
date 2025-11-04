@@ -43,3 +43,41 @@ def geo_lookup(domain):
             "ip": None,
             "country": "Unknown"
         }
+
+# ================= API =================
+@app.route("/analyze", methods=["POST"])
+def analyze():
+    data = request.get_json()
+    url = data.get("url", "")
+
+    if not url:
+        return jsonify({"error": "No URL provided"}), 400
+
+    features = extract_features(url)
+
+    proba = model.predict_proba(features)[0]
+    phishing_prob = float(proba[1] * 100)
+    legit_prob = float(proba[0] * 100)
+
+    # ✅ FORCE NATIVE PYTHON TYPES
+    phishing = bool(phishing_prob >= 50)
+    risk = int(phishing_prob)
+
+    domain = urlparse(url).netloc
+    geo = geo_lookup(domain)
+
+    response = {
+        "url": str(url),
+        "phishing": phishing,          # Python bool ✅
+        "risk": risk,                  # Python int ✅
+        "phishing_probability": phishing_prob,
+        "legitimate_probability": legit_prob,
+        "ip": geo["ip"],
+        "country": geo["country"]
+    }
+
+    return jsonify(response)
+
+# ================= RUN =================
+if __name__ == "__main__":
+    app.run(host="127.0.0.1", port=5000, debug=True)
