@@ -26,3 +26,20 @@ def extract_features(url):
     ]
 
     return np.array(features).reshape(1, -1)
+
+# ================= GEO LOOKUP =================
+def geo_lookup(domain):
+    try:
+        ip = socket.gethostbyname(domain)
+        r = requests.get(f"http://ip-api.com/json/{ip}", timeout=5)
+        data = r.json()
+
+        return {
+            "ip": ip,
+            "country": data.get("country", "Unknown")
+        }
+    except:
+        return {
+            "ip": None,
+            "country": "Unknown"
+        }
