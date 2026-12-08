@@ -1,0 +1,24 @@
+{
+  "manifest_version": 3,
+  "name": "ThreatLens",
+  "version": "2.0",
+  "description": "AI-powered phishing detection & blocking",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "storage"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "run_at": "document_start"
+    }
+  ]
+}
